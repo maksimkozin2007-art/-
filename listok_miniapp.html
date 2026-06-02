@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Листок — Печать и канцтовары</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --surface: #1a1a1d;
+    --surface2: #242428;
+    --accent: #00e5a0;
+    --accent2: #00b87a;
+    --accent-glow: rgba(0,229,160,0.15);
+    --text: #f0f0f2;
+    --text-muted: #888890;
+    --danger: #ff5c5c;
+    --border: rgba(255,255,255,0.07);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Mulish', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(14,14,15,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), #00c9ff);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .logo-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px; font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo-text span { color: var(--accent); }
+  .cart-btn {
+    position: relative;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cart-btn:active { transform: scale(0.93); }
+  .cart-count {
+    position: absolute; top: -5px; right: -5px;
+    background: var(--accent); color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px; font-weight: 800;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+
+  /* NAV TABS */
+  .nav {
+    display: flex; gap: 6px;
+    padding: 12px 16px;
+    overflow-x: auto; scrollbar-width: none;
+    background: var(--bg);
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 50px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Mulish', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-tab.active {
+    background: var(--accent);
+    color: #000; border-color: var(--accent);
+    font-weight: 700;
+  }
+  .nav-tab:active { transform: scale(0.95); }
+
+  /* PAGES */
+  .page { display: none; padding: 0 16px 100px; animation: fadeIn 0.25s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HERO */
+  .hero {
+    margin: 16px 0;
+    background: linear-gradient(135deg, #0d2b20 0%, #0e1f2e 100%);
+    border-radius: var(--radius);
+    padding: 24px;
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(0,229,160,0.2);
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(0,229,160,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(0,229,160,0.15);
+    border: 1px solid rgba(0,229,160,0.3);
+    color: var(--accent);
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 50px;
+    margin-bottom: 10px; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 22px; font-weight: 800;
+    line-height: 1.2; margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 13px; color: var(--text-muted);
+    line-height: 1.5; margin-bottom: 16px;
+  }
+  .hero-stats {
+    display: flex; gap: 16px;
+  }
+  .hero-stat {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .hero-stat strong {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px; color: var(--accent);
+  }
+  .hero-stat span { font-size: 11px; color: var(--text-muted); }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px; font-weight: 700;
+    margin: 20px 0 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  /* PRINT CARDS */
+  .print-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .print-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .print-card:active { transform: scale(0.97); }
+  .print-card.bw { border-color: rgba(255,255,255,0.12); }
+  .print-card.color { border-color: rgba(0,229,160,0.25); }
+  .print-card .card-icon { font-size: 28px; margin-bottom: 8px; }
+  .print-card .card-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .print-card .card-price {
+    font-size: 20px; font-weight: 800;
+    color: var(--accent);
+    font-family: 'Unbounded', sans-serif;
+  }
+  .print-card .card-price span {
+    font-size: 11px; color: var(--text-muted);
+    font-family: 'Mulish', sans-serif; font-weight: 500;
+  }
+  .print-card .card-sub {
+    font-size: 11px; color: var(--text-muted); margin-top: 2px;
+  }
+
+  /* PRICE TABLE */
+  .price-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden; margin-bottom: 10px;
+  }
+  .price-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .price-row:last-child { border-bottom: none; }
+  .price-row:active { background: var(--surface2); }
+  .price-row-left { display: flex; align-items: center; gap: 10px; }
+  .price-row-icon {
+    width: 34px; height: 34px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .price-row-name { font-size: 13px; font-weight: 600; }
+  .price-row-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .price-tag {
+    background: rgba(0,229,160,0.12);
+    color: var(--accent);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px; font-weight: 700;
+    padding: 5px 10px; border-radius: 8px;
+  }
+  .add-btn {
+    background: var(--accent);
+    color: #000; border: none;
+    width: 32px; height: 32px; border-radius: 8px;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .add-btn:active { transform: scale(0.9); background: var(--accent2); }
+
+  /* STATIONERY */
+  .cat-scroll {
+    display: flex; gap: 8px; overflow-x: auto;
+    scrollbar-width: none; margin-bottom: 14px;
+    padding-bottom: 2px;
+  }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    font-size: 13px; font-weight: 600;
+    color: var(--text-muted); cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .cat-chip.active {
+    background: rgba(0,229,160,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .cat-chip:active { transform: scale(0.95); }
+
+  .items-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color 0.2s;
+  }
+  .item-card:active { border-color: var(--accent); }
+  .item-emoji { font-size: 30px; }
+  .item-name { font-size: 12px; font-weight: 600; line-height: 1.3; }
+  .item-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: auto;
+  }
+  .item-price {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px; font-weight: 700; color: var(--accent);
+  }
+  .item-price span { font-size: 10px; }
+
+  /* CART PAGE */
+  .empty-cart {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 20px; text-align: center; gap: 14px;
+  }
+  .empty-cart-icon { font-size: 64px; opacity: 0.4; }
+  .empty-cart h3 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px; opacity: 0.6;
+  }
+  .empty-cart p { font-size: 13px; color: var(--text-muted); }
+
+  .cart-items { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .cart-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .cart-item-emoji { font-size: 28px; flex-shrink: 0; }
+  .cart-item-info { flex: 1; min-width: 0; }
+  .cart-item-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cart-item-price { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .cart-item-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .qty-btn {
+    width: 28px; height: 28px; border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text); font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .qty-btn:active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .qty-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px; font-weight: 700;
+    min-width: 20px; text-align: center;
+  }
+
+  .cart-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px; margin-top: 16px;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .summary-row.total {
+    font-size: 16px; font-weight: 700;
+    color: var(--text); margin-top: 10px;
+    padding-top: 10px; border-top: 1px solid var(--border);
+    margin-bottom: 0;
+  }
+  .summary-row.total strong {
+    font-family: 'Unbounded', sans-serif;
+    color: var(--accent);
+  }
+
+  /* ORDER FORM */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    font-size: 12px; font-weight: 700;
+    color: var(--text-muted); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    display: block;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Mulish', sans-serif;
+    font-size: 14px; padding: 12px 14px;
+    outline: none; transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+  .form-textarea { resize: none; height: 80px; }
+  .form-select option { background: #1a1a1d; }
+
+  .payment-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .payment-opt {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s;
+    display: flex; flex-direction: column; gap: 4px; align-items: center;
+  }
+  .payment-opt.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.08);
+  }
+  .payment-opt:active { transform: scale(0.97); }
+  .payment-opt-icon { font-size: 22px; }
+  .payment-opt-text { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .payment-opt.selected .payment-opt-text { color: var(--accent); }
+
+  /* BIG ORDER BTN */
+  .order-btn {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    padding: 12px 16px 28px;
+    background: linear-gradient(to top, var(--bg) 60%, transparent);
+    z-index: 50;
+  }
+  .order-btn-inner {
+    background: linear-gradient(135deg, var(--accent), #00c9ff);
+    color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px; font-weight: 800;
+    border: none; border-radius: var(--radius-sm);
+    padding: 16px; width: 100%;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 8px 30px rgba(0,229,160,0.3);
+  }
+  .order-btn-inner:active { transform: scale(0.98); box-shadow: 0 4px 15px rgba(0,229,160,0.2); }
+  .order-btn-inner:disabled {
+    background: var(--surface2); color: var(--text-muted);
+    box-shadow: none; cursor: not-allowed;
+  }
+
+  /* SUCCESS */
+  .success-screen {
+    display: none; position: fixed; inset: 0;
+    background: var(--bg); z-index: 200;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px; text-align: center; gap: 20px;
+  }
+  .success-screen.show { display: flex; animation: fadeIn 0.3s ease; }
+  .success-circle {
+    width: 100px; height: 100px;
+    background: linear-gradient(135deg, var(--accent), #00c9ff);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+    box-shadow: 0 0 50px rgba(0,229,160,0.4);
+    animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .success-screen h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 24px; font-weight: 800;
+  }
+  .success-screen p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+  .order-num {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 14px 24px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .success-back {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px; font-weight: 700;
+    padding: 14px 28px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .success-back:active { background: var(--surface2); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--accent); color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px; font-weight: 700;
+    padding: 10px 20px; border-radius: 50px;
+    opacity: 0; transition: all 0.3s; z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* CONTACTS PAGE */
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px; margin-bottom: 10px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .info-card-icon {
+    width: 42px; height: 42px; flex-shrink: 0;
+    background: rgba(0,229,160,0.1);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .info-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .info-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .info-card .accent { color: var(--accent); font-weight: 700; }
+
+  .badge-cheap {
+    display: inline-block;
+    background: rgba(0,229,160,0.12);
+    border: 1px solid rgba(0,229,160,0.3);
+    color: var(--accent);
+    font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.3px;
+    margin-left: 6px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🖨️</div>
+    <div class="logo-text">Лис<span>ток</span></div>
+  </div>
+  <div class="cart-btn" onclick="showPage('cart')">
+    🛒
+    <div class="cart-count" id="cartCount">0</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-tab active" onclick="showPage('home')">🏠 Главная</div>
+  <div class="nav-tab" onclick="showPage('print')">🖨️ Печать</div>
+  <div class="nav-tab" onclick="showPage('shop')">🖊️ Канцтовары</div>
+  <div class="nav-tab" onclick="showPage('cart')">🛒 Корзина</div>
+  <div class="nav-tab" onclick="showPage('contacts')">📍 Контакты</div>
+</div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-tag">🏫 У главного входа ЮФУ</div>
+    <h1>Печать и<br><span>канцтовары</span></h1>
+    <p>Быстро, дёшево, прямо у универа. Печать от 2₽ за страницу.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>от 2₽</strong><span>за страницу</span></div>
+      <div class="hero-stat"><strong>5 мин</strong><span>выполнение</span></div>
+      <div class="hero-stat"><strong>8–20</strong><span>пн–пт</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">🔥 Популярные услуги</div>
+  <div class="print-grid">
+    <div class="print-card bw" onclick="showPage('print')">
+      <div class="card-icon">⬛</div>
+      <div class="card-name">Ч/Б ПЕЧАТЬ</div>
+      <div class="card-price">3₽ <span>/стр.</span></div>
+      <div class="card-sub">А4, от 1 страницы</div>
+    </div>
+    <div class="print-card color" onclick="showPage('print')">
+      <div class="card-icon">🌈</div>
+      <div class="card-name">ЦВЕТНАЯ</div>
+      <div class="card-price">8₽ <span>/стр.</span></div>
+      <div class="card-sub">А4, от 1 страницы</div>
+    </div>
+    <div class="print-card bw" onclick="showPage('print')">
+      <div class="card-icon">🖨️</div>
+      <div class="card-name">СКАН</div>
+      <div class="card-price">5₽ <span>/стр.</span></div>
+      <div class="card-sub">В Telegram бесплатно</div>
+    </div>
+    <div class="print-card color" onclick="showPage('shop')">
+      <div class="card-icon">🖊️</div>
+      <div class="card-name">КАНЦТОВАРЫ</div>
+      <div class="card-price">от 8₽</div>
+      <div class="card-sub">26 товаров в наличии</div>
+    </div>
+  </div>
+
+  <div class="section-title">💡 Почему мы</div>
+  <div class="price-table">
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">💰</div>
+        <div>
+          <div class="price-row-name">Цены ниже рынка</div>
+          <div class="price-row-sub">Ч/Б от 2₽, цветная от 6₽</div>
+        </div>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">⚡</div>
+        <div>
+          <div class="price-row-name">Готово за 5 минут</div>
+          <div class="price-row-sub">Пока ты пьёшь кофе</div>
+        </div>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">📍</div>
+        <div>
+          <div class="price-row-name">Прямо у входа</div>
+          <div class="price-row-sub">Главный корпус ЮФУ, 1 этаж</div>
+        </div>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">💳</div>
+        <div>
+          <div class="price-row-name">Любая оплата</div>
+          <div class="price-row-sub">Карта, наличные, СБП</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRINT PAGE ===== -->
+<div class="page" id="page-print">
+  <div class="section-title" style="margin-top:16px">⬛ Чёрно-белая печать</div>
+  <div class="price-table">
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">📄</div>
+        <div>
+          <div class="price-row-name">А4, 1–9 страниц <span class="badge-cheap">ХИТ</span></div>
+          <div class="price-row-sub">Самый популярный формат</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">3 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_bw_1','⬛ Ч/Б А4 (1–9 стр.)','print',3)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">📄</div>
+        <div>
+          <div class="price-row-name">А4, 10–50 страниц</div>
+          <div class="price-row-sub">Выгоднее при больших объёмах</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">2.5 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_bw_10','⬛ Ч/Б А4 (10–50 стр.)','print',2.5)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">📄</div>
+        <div>
+          <div class="price-row-name">А4, от 51 страницы</div>
+          <div class="price-row-sub">Максимальная скидка</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">2 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_bw_50','⬛ Ч/Б А4 (51+ стр.)','print',2)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">🗒️</div>
+        <div>
+          <div class="price-row-name">А3 чёрно-белая</div>
+          <div class="price-row-sub">Большой формат</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">5 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_bw_a3','⬛ Ч/Б А3','print',5)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">🌈 Цветная печать</div>
+  <div class="price-table">
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">🖼️</div>
+        <div>
+          <div class="price-row-name">А4, 1–9 страниц</div>
+          <div class="price-row-sub">Фото, презентации</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">8 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_col_1','🌈 Цвет А4 (1–9 стр.)','print',8)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">🖼️</div>
+        <div>
+          <div class="price-row-name">А4, 10–50 страниц</div>
+          <div class="price-row-sub">Буклеты, учебные работы</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">7 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_col_10','🌈 Цвет А4 (10–50 стр.)','print',7)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">🖼️</div>
+        <div>
+          <div class="price-row-name">А4, от 51 страницы</div>
+          <div class="price-row-sub">Большие тиражи</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">6 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_col_50','🌈 Цвет А4 (51+ стр.)','print',6)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">🗒️</div>
+        <div>
+          <div class="price-row-name">А3 цветная</div>
+          <div class="price-row-sub">Плакаты, схемы</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">14 ₽</div>
+        <button class="add-btn" onclick="addToCart('print_col_a3','🌈 Цвет А3','print',14)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">📎 Доп. услуги</div>
+  <div class="price-table">
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">🖨️</div>
+        <div>
+          <div class="price-row-name">Сканирование А4</div>
+          <div class="price-row-sub">Отправим в Telegram бесплатно</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">5 ₽</div>
+        <button class="add-btn" onclick="addToCart('scan','🖨️ Сканирование А4','service',5)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">✨</div>
+        <div>
+          <div class="price-row-name">Ламинация А4</div>
+          <div class="price-row-sub">Защита документов</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">15 ₽</div>
+        <button class="add-btn" onclick="addToCart('lam_a4','✨ Ламинация А4','service',15)">+</button>
+      </div>
+    </div>
+    <div class="price-row">
+      <div class="price-row-left">
+        <div class="price-row-icon">📗</div>
+        <div>
+          <div class="price-row-name">Брошюровка на пружине</div>
+          <div class="price-row-sub">Для курсовых и дипломов</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="price-tag">40 ₽</div>
+        <button class="add-btn" onclick="addToCart('binding','📗 Брошюровка','service',40)">+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHOP PAGE ===== -->
+<div class="page" id="page-shop">
+  <div style="margin-top:16px"></div>
+  <div class="cat-scroll" id="catScroll">
+    <div class="cat-chip active" onclick="filterCat('all',this)">🛍️ Все</div>
+    <div class="cat-chip" onclick="filterCat('pens',this)">🖊️ Ручки</div>
+    <div class="cat-chip" onclick="filterCat('paper',this)">📄 Тетради</div>
+    <div class="cat-chip" onclick="filterCat('office',this)">📎 Офис</div>
+    <div class="cat-chip" onclick="filterCat('creative',this)">🎨 Творчество</div>
+  </div>
+  <div class="items-grid" id="itemsGrid"></div>
+</div>
+
+<!-- ===== CART PAGE ===== -->
+<div class="page" id="page-cart">
+  <div id="cartContent"></div>
+</div>
+
+<!-- ===== CONTACTS PAGE ===== -->
+<div class="page" id="page-contacts">
+  <div style="margin-top:16px"></div>
+  <div class="info-card">
+    <div class="info-card-icon">📍</div>
+    <div>
+      <h4>Адрес</h4>
+      <p>ул. Большая Садовая, 105/42<br>Главный корпус <span class="accent">ЮФУ</span>, 1 этаж<br>Ростов-на-Дону</p>
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-icon">🕐</div>
+    <div>
+      <h4>Режим работы</h4>
+      <p><span class="accent">Пн–Пт:</span> 8:00 — 20:00<br><span class="accent">Сб:</span> 9:00 — 17:00<br>Вс: выходной</p>
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-icon">⚡</div>
+    <div>
+      <h4>Скорость</h4>
+      <p>До 10 стр. — <span class="accent">1–2 мин</span><br>10–50 стр. — <span class="accent">3–5 мин</span><br>Брошюровка +2–3 мин</p>
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-icon">💳</div>
+    <div>
+      <h4>Оплата</h4>
+      <p><span class="accent">Карта</span> (Visa, MC, Мир)<br><span class="accent">Наличные</span><br><span class="accent">СБП</span> (по QR-коду)</p>
+    </div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-icon">📞</div>
+    <div>
+      <h4>Связь</h4>
+      <p>Telegram-бот: <span class="accent">@listockwbot</span><br>Телефон: <span class="accent">+7 (863) 000-00-00</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER BTN (fixed bottom) -->
+<div class="order-btn" id="orderBtn" style="display:none">
+  <button class="order-btn-inner" id="orderBtnInner" onclick="handleOrderBtn()">
+    <span id="orderBtnText">Оформить заказ</span>
+  </button>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success-screen" id="successScreen">
+  <div class="success-circle">✓</div>
+  <h2>Заказ принят!</h2>
+  <p>Подойди к аппарату «Листок» у входа в ЮФУ и назови номер заказа</p>
+  <div class="order-num" id="orderNumDisplay">#1001</div>
+  <p style="font-size:12px;color:var(--text-muted)">📲 Когда будет готово — придёт уведомление в боте</p>
+  <button class="success-back" onclick="closeSuccess()">На главную</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Добавлено в корзину</div>
+
+<script>
+// =====================
+// DATA
+// =====================
+const ITEMS = {
+  all: [
+    {id:'pen_blue',cat:'pens',emoji:'🖊️',name:'Ручка шариковая синяя',price:12},
+    {id:'pen_gel',cat:'pens',emoji:'🖊️',name:'Ручка гелевая чёрная',price:25},
+    {id:'pencil_hb',cat:'pens',emoji:'✏️',name:'Карандаш простой HB',price:8},
+    {id:'pencil_col',cat:'pens',emoji:'🎨',name:'Карандаши цветные 12 шт.',price:89},
+    {id:'marker',cat:'pens',emoji:'🖍️',name:'Маркер текстовый жёлтый',price:35},
+    {id:'corrector',cat:'pens',emoji:'🤍',name:'Корректор-ручка',price:45},
+    {id:'notebook_48',cat:'paper',emoji:'📓',name:'Тетрадь 48 л. клетка',price:39},
+    {id:'notebook_96',cat:'paper',emoji:'📔',name:'Тетрадь 96 л. линейка',price:65},
+    {id:'block',cat:'paper',emoji:'📒',name:'Блокнот А5 на спирали',price:79},
+    {id:'paper_50',cat:'paper',emoji:'📄',name:'Бумага А4, 50 листов',price:49},
+    {id:'stickers',cat:'paper',emoji:'🟡',name:'Стикеры 76×76, 100 шт.',price:55},
+    {id:'diary',cat:'paper',emoji:'📅',name:'Ежедневник недатированный',price:149},
+    {id:'clips',cat:'office',emoji:'📎',name:'Скрепки 50 шт.',price:15},
+    {id:'tape',cat:'office',emoji:'🎁',name:'Скотч прозрачный',price:20},
+    {id:'stapler',cat:'office',emoji:'🔫',name:'Степлер мини',price:99},
+    {id:'staples',cat:'office',emoji:'📌',name:'Скобы для степлера 1000 шт.',price:29},
+    {id:'punch',cat:'office',emoji:'🔵',name:'Дырокол на 10 листов',price:129},
+    {id:'folder',cat:'office',emoji:'📁',name:'Папка-скоросшиватель',price:25},
+    {id:'scissors',cat:'creative',emoji:'✂️',name:'Ножницы канцелярские',price:59},
+    {id:'glue',cat:'creative',emoji:'🖊️',name:'Клей-карандаш',price:35},
+    {id:'ruler',cat:'creative',emoji:'📏',name:'Линейка 30 см',price:20},
+    {id:'compass',cat:'creative',emoji:'🔵',name:'Циркуль',price:89},
+    {id:'watercolor',cat:'creative',emoji:'🎨',name:'Акварель 12 цветов',price:119},
+  ]
+};
+
+let cart = {};
+let currentPage = 'home';
+let currentCat = 'all';
+let orderStep = 'cart'; // cart | form
+let selectedPayment = 'card';
+let orderCounter = 1000;
+
+// =====================
+// NAV
+// =====================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const tabs = ['home','print','shop','cart','contacts'];
+  const idx = tabs.indexOf(page);
+  if(idx >= 0) document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+  currentPage = page;
+
+  if(page === 'cart') {
+    orderStep = 'cart';
+    renderCart();
+  }
+  if(page === 'shop') renderItems(currentCat);
+  updateOrderBtn();
+  window.scrollTo(0,0);
+}
+
+// =====================
+// SHOP
+// =====================
+function renderItems(cat) {
+  const grid = document.getElementById('itemsGrid');
+  const items = cat === 'all' ? ITEMS.all : ITEMS.all.filter(i => i.cat === cat);
+  grid.innerHTML = items.map(item => `
+    <div class="item-card">
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-name">${item.name}</div>
+      <div class="item-bottom">
+        <div class="item-price">${item.price}<span>₽</span></div>
+        <button class="add-btn" onclick="addToCart('${item.id}','${item.name}','stationery',${item.price},'${item.emoji}')">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderItems(cat);
+}
+
+// =====================
+// CART
+// =====================
+function addToCart(id, name, type, price, emoji) {
+  emoji = emoji || (type === 'print' ? '🖨️' : type === 'service' ? '⚙️' : '📦');
+  if(cart[id]) {
+    cart[id].qty++;
+  } else {
+    cart[id] = {id, name, type, price, qty: 1, emoji};
+  }
+  updateCartCount();
+  showToast('✅ Добавлено в корзину');
+}
+
+function updateCartCount() {
+  const total = Object.values(cart).reduce((s,i) => s + i.qty, 0);
+  const el = document.getElementById('cartCount');
+  el.textContent = total;
+  el.style.display = total > 0 ? 'flex' : 'none';
+  if(currentPage === 'cart') { renderCart(); updateOrderBtn(); }
+  updateOrderBtn();
+}
+
+function changeQty(id, delta) {
+  if(!cart[id]) return;
+  cart[id].qty += delta;
+  if(cart[id].qty <= 0) delete cart[id];
+  updateCartCount();
+  renderCart();
+  updateOrderBtn();
+}
+
+function renderCart() {
+  const el = document.getElementById('cartContent');
+  const items = Object.values(cart);
+  if(items.length === 0) {
+    el.innerHTML = `
+      <div class="empty-cart">
+        <div class="empty-cart-icon">🛒</div>
+        <h3>Корзина пуста</h3>
+        <p>Добавь услуги печати<br>или канцтовары</p>
+      </div>`;
+    return;
+  }
+
+  if(orderStep === 'form') { renderForm(); return; }
+
+  const subtotal = items.reduce((s,i) => s + i.price * i.qty, 0);
+  el.innerHTML = `
+    <div style="padding-top:16px">
+      <div class="section-title">Ваш заказ</div>
+    </div>
+    <div class="cart-items">
+      ${items.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-emoji">${item.emoji}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${item.price} ₽ × ${item.qty} = ${(item.price * item.qty).toFixed(0)} ₽</div>
+          </div>
+          <div class="cart-item-controls">
+            <div class="qty-btn" onclick="changeQty('${item.id}',-1)">−</div>
+            <div class="qty-num">${item.qty}</div>
+            <div class="qty-btn" onclick="changeQty('${item.id}',1)">+</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="cart-summary">
+      <div class="summary-row"><span>Товаров:</span><span>${items.reduce((s,i)=>s+i.qty,0)} шт.</span></div>
+      <div class="summary-row total"><span>Итого:</span><strong>${subtotal} ₽</strong></div>
+    </div>
+  `;
+}
+
+function renderForm() {
+  const el = document.getElementById('cartContent');
+  el.innerHTML = `
+    <div style="padding-top:16px">
+      <div class="section-title">Оформление заказа</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ваше имя</label>
+      <input class="form-input" id="fName" placeholder="Как к вам обращаться?">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Когда забрать</label>
+      <select class="form-select" id="fTime">
+        <option>Как можно быстрее</option>
+        <option>Через 15–30 минут</option>
+        <option>Через час</option>
+        <option>В конце пары</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Способ оплаты</label>
+      <div class="payment-options">
+        <div class="payment-opt selected" id="pay_card" onclick="selectPay('card')">
+          <div class="payment-opt-icon">💳</div>
+          <div class="payment-opt-text">Карта</div>
+        </div>
+        <div class="payment-opt" id="pay_cash" onclick="selectPay('cash')">
+          <div class="payment-opt-icon">💵</div>
+          <div class="payment-opt-text">Наличные</div>
+        </div>
+        <div class="payment-opt" id="pay_sbp" onclick="selectPay('sbp')">
+          <div class="payment-opt-icon">📱</div>
+          <div class="payment-opt-text">СБП</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Комментарий (необязательно)</label>
+      <textarea class="form-textarea" id="fComment" placeholder="Особые пожелания..."></textarea>
+    </div>
+    <div style="height:80px"></div>
+  `;
+}
+
+function selectPay(type) {
+  selectedPayment = type;
+  document.querySelectorAll('.payment-opt').forEach(el => el.classList.remove('selected'));
+  document.getElementById('pay_'+type)?.classList.add('selected');
+}
+
+// =====================
+// ORDER BTN
+// =====================
+function updateOrderBtn() {
+  const btn = document.getElementById('orderBtn');
+  const btnInner = document.getElementById('orderBtnInner');
+  const btnText = document.getElementById('orderBtnText');
+  const total = Object.values(cart).reduce((s,i) => s + i.price * i.qty, 0);
+  const count = Object.values(cart).reduce((s,i) => s + i.qty, 0);
+
+  if(currentPage === 'cart' && count > 0) {
+    btn.style.display = 'block';
+    btnInner.disabled = false;
+    if(orderStep === 'cart') {
+      btnText.textContent = `Оформить заказ — ${total} ₽`;
+    } else {
+      btnText.textContent = `Подтвердить заказ — ${total} ₽`;
+    }
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+function handleOrderBtn() {
+  if(orderStep === 'cart') {
+    orderStep = 'form';
+    renderForm();
+    updateOrderBtn();
+    window.scrollTo(0,0);
+  } else {
+    submitOrder();
+  }
+}
+
+function submitOrder() {
+  orderCounter++;
+  const num = `#${orderCounter}`;
+  document.getElementById('orderNumDisplay').textContent = num;
+  document.getElementById('successScreen').classList.add('show');
+
+  // Haptic feedback for Telegram
+  if(window.Telegram?.WebApp?.HapticFeedback) {
+    Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+  }
+
+  cart = {};
+  orderStep = 'cart';
+  updateCartCount();
+}
+
+function closeSuccess() {
+  document.getElementById('successScreen').classList.remove('show');
+  showPage('home');
+}
+
+// =====================
+// TOAST
+// =====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+
+  if(window.Telegram?.WebApp?.HapticFeedback) {
+    Telegram.WebApp.HapticFeedback.impactOccurred('light');
+  }
+}
+
+// =====================
+// TELEGRAM INIT
+// =====================
+document.addEventListener('DOMContentLoaded', () => {
+  if(window.Telegram?.WebApp) {
+    const tg = Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if(tg.colorScheme === 'light') {
+      document.documentElement.style.setProperty('--bg','#f5f5f7');
+      document.documentElement.style.setProperty('--surface','#ffffff');
+      document.documentElement.style.setProperty('--surface2','#f0f0f2');
+      document.documentElement.style.setProperty('--text','#111111');
+      document.documentElement.style.setProperty('--text-muted','#666666');
+      document.documentElement.style.setProperty('--border','rgba(0,0,0,0.08)');
+    }
+  }
+  renderItems('all');
+});
+</script>
+</body>
+</html>
